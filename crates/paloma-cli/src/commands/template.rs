@@ -194,10 +194,10 @@ pub struct Watch {
     /// Template name.
     name: String,
     /// Time between polls.
-    #[arg(long, default_value = "10s", value_parser = humantime::parse_duration)]
+    #[arg(long, default_value = "10s", value_parser = crate::commands::util::parse_duration)]
     interval: Duration,
     /// Give up after this long.
-    #[arg(long, default_value = "10m", value_parser = humantime::parse_duration)]
+    #[arg(long, default_value = "10m", value_parser = crate::commands::util::parse_duration)]
     max_wait: Duration,
 }
 
@@ -525,14 +525,14 @@ async fn watch(app: &App, a: &Watch) -> Result<()> {
             _ if Instant::now() >= deadline => {
                 return done(Some(format!(
                     "timed out after {}; last status: {st}",
-                    humantime::format_duration(a.max_wait)
+                    crate::commands::util::format_duration(a.max_wait)
                 )));
             }
             _ => {
                 if spinner.is_hidden() {
                     app.out.note(format!(
                         "status {st}; waiting {}...",
-                        humantime::format_duration(a.interval)
+                        crate::commands::util::format_duration(a.interval)
                     ));
                 } else {
                     spinner.set_message(format!("{}: {st}", a.name));

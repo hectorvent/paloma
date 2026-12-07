@@ -137,11 +137,30 @@ pub fn timestamp(value: &str, flag: &str) -> Result<u64> {
     if value.len() != 10 {
         return Err(invalid());
     }
-    let parsed = humantime::parse_rfc3339(&format!("{value}T00:00:00Z")).map_err(|_| invalid())?;
-    parsed
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .map_err(|_| invalid())
+    let date: jiff::civil::Date = value.parse().map_err(|_| invalid())?;
+    let midnight = date
+        .to_zoned(jiff::tz::TimeZone::UTC)
+        .map_err(|_| invalid())?;
+    u64::try_from(midnight.timestamp().as_second()).map_err(|_| invalid())
+}
+
+/// A clap value parser for duration flags (`--ttl 10m`, `--timeout 1h30m`). Days and
+/// weeks count as 24 hours and 7 days; months and years are rejected, since their
+/// length depends on the calendar.
+pub fn parse_duration(value: &str) -> std::result::Result<std::time::Duration, String> {
+    let span: jiff::Span = value
+        .parse()
+        .map_err(|_| format!("'{value}' is not a duration, such as 30s, 10m, 2h or 7d"))?;
+    let duration = span
+        .to_duration(jiff::SpanRelativeTo::days_are_24_hours())
+        .map_err(|_| format!("'{value}' must use units of weeks or smaller"))?;
+    std::time::Duration::try_from(duration).map_err(|_| format!("'{value}' must not be negative"))
+}
+
+/// A duration in the same compact form the flags take, such as `10m` or `1h 30m`.
+pub fn format_duration(duration: std::time::Duration) -> String {
+    jiff::SignedDuration::try_from(duration)
+        .map_or_else(|_| format!("{}s", duration.as_secs()), |d| format!("{d:#}"))
 }
 
 /// Read a whole file for a `--file` style flag, with a validation error naming it.
@@ -185,4 +204,57 @@ pub fn split_rows(rows: &str) -> Vec<String> {
         }
     }
     parts
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::{format_duration, parse_duration, timestamp};
+
+    #[test]
+    fn parses_the_durations_the_flags_document() {
+        for (input, secs) in [
+            ("60s", 60),
+            ("10m", 600),
+            ("1h 30m", 5400),
+            ("1h30m", 5400),
+            ("0s", 0),
+            ("2d", 172_800),
+            ("30d", 2_592_000),
+            ("43201m", 2_592_060),
+            ("1w", 604_800),
+        ] {
+            assert_eq!(
+                parse_duration(input),
+                Ok(Duration::from_secs(secs)),
+                "{input}"
+            );
+        }
+        assert_eq!(parse_duration("200ms"), Ok(Duration::from_millis(200)));
+    }
+
+    #[test]
+    fn rejects_negative_calendar_and_malformed_durations() {
+        for input in ["-5s", "1mo", "1y", "abc", "", "5x"] {
+            assert!(parse_duration(input).is_err(), "{input}");
+        }
+    }
+
+    #[test]
+    fn formats_durations_compactly() {
+        assert_eq!(format_duration(Duration::from_secs(600)), "10m");
+        assert_eq!(format_duration(Duration::from_secs(5400)), "1h 30m");
+        assert_eq!(format_duration(Duration::from_secs(10)), "10s");
+    }
+
+    #[test]
+    fn dates_are_midnight_utc() {
+        assert_eq!(timestamp("2026-01-01", "--start").unwrap(), 1_767_225_600);
+        assert_eq!(timestamp("1970-01-01", "--start").unwrap(), 0);
+        assert_eq!(timestamp("1767225600", "--start").unwrap(), 1_767_225_600);
+        for bad in ["2026-02-30", "1969-12-31", "2026-1-01", "20260101xx"] {
+            assert!(timestamp(bad, "--start").is_err(), "{bad}");
+        }
+    }
 }
