@@ -29,7 +29,7 @@ mod qr;
 mod send;
 mod template;
 mod upload;
-mod util;
+pub(crate) mod util;
 mod version;
 mod webhook;
 

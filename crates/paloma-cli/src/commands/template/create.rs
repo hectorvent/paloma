@@ -125,7 +125,7 @@ pub struct Create {
     pub(super) allow_category_change: bool,
     /// How long Meta keeps trying to deliver a message from this template, such as 10m or
     /// 12h. The range depends on --category; 30d means Meta's 30-day default.
-    #[arg(long, value_name = "DURATION", value_parser = humantime::parse_duration)]
+    #[arg(long, value_name = "DURATION", value_parser = crate::commands::util::parse_duration)]
     pub(super) ttl: Option<Duration>,
 }
 

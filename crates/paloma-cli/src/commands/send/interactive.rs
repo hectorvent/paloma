@@ -115,7 +115,7 @@ pub struct InteractiveCall {
     pub(super) display: Option<String>,
     /// How long the button lasts, in whole minutes up to 30d, such as 90m or 2d. Meta
     /// defaults to 7 days.
-    #[arg(long, value_name = "DURATION", value_parser = humantime::parse_duration)]
+    #[arg(long, value_name = "DURATION", value_parser = crate::commands::util::parse_duration)]
     pub(super) ttl: Option<std::time::Duration>,
     /// A string returned in the `calls` webhook as `cta_payload`, for tracking.
     #[arg(long)]

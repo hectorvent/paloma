@@ -124,7 +124,7 @@ pub struct GlobalArgs {
     pub verbose: u8,
 
     /// Request timeout, e.g. 30s or 2m.
-    #[arg(long, global = true, default_value = "60s", value_parser = humantime::parse_duration)]
+    #[arg(long, global = true, default_value = "60s", value_parser = crate::commands::util::parse_duration)]
     pub timeout: std::time::Duration,
 
     /// Disable ANSI colors (also honors NO_COLOR).

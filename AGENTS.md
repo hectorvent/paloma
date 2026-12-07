@@ -115,7 +115,7 @@ A new command that can't follow one says why in its doc comment.
   itself the content being uploaded is positional instead (`media upload <FILE>`,
   `profile photo set <FILE>`).
 - **Time.** `--start`/`--end <TIME>` take UNIX seconds or `YYYY-MM-DD`; durations are
-  humantime (`--ttl 10m`).
+  human-readable (`--ttl 10m`, `--ttl 1h30m`).
 - **Paging.** Every paged read flattens `listing::Pagination` (`--limit`, `--all`,
   `--after`) and goes through `listing::list`, unless it says why not (see the exceptions).
 - **`-q`.** A create prints the new id, a list prints one row id per line, and a bulk
@@ -145,7 +145,7 @@ Known exceptions, each for a reason; don't add more without one:
   (`send template --body-var`/`--var`, `template create --example`, `automation set
   --prompt`/`--command`, `flow migrate --name`) and specs with their own separators
   (`--button`, `--section`).
-- **Meta's own units stay whole numbers named for the unit**, not humantime durations,
+- **Meta's own units stay whole numbers named for the unit**, not human-readable durations,
   because Meta takes only a short range in that unit: `template compare --days` (7, 30,
   60 or 90), `group pin create --days` (1 to 30), `calling voicemail set --ring-seconds`
   (0 to 30) and `template preview --code-expiration-minutes` (1 to 90).
