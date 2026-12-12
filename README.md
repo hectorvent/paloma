@@ -38,7 +38,9 @@ into a file you can review in a pull request.
 
 > Paloma talks to the **real** WhatsApp Cloud API (`graph.facebook.com`). It's not an
 > emulator, it doesn't use the WhatsApp Web protocol, and it isn't a SIP server. Meta's
-> permissions, policies and charges still apply.
+> permissions, policies and charges still apply. To run your code against a local
+> emulator instead, with no Meta account, see its companion,
+> [Palomar](https://github.com/hectorvent/palomar).
 
 ## Quick start
 
